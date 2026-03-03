@@ -1,0 +1,27 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: xnext-iot
+  description: XiltriX Next Generation IoT Platform
+spec:
+  owner: platform-team
+
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: xnext
+  description: XiltriX Next Generation application — IoT device management, API services, and web applications
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+  links:
+    - url: https://app.xiltrixusa.io
+      title: Production
+      icon: dashboard
+    - url: https://dev.xiltrix.io
+      title: Development
+      icon: dashboard
+spec:
+  owner: platform-team
+  domain: xnext-iot

@@ -1,0 +1,25 @@
+# Copy this file as catalog-info.yaml to the root of the xnext-web repo
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: xnext-web
+  description: XiltriX Next Generation Web Application — React frontend deployed to S3 + CloudFront
+  annotations:
+    github.com/project-slug: XiltriX/xnext-web
+    backstage.io/techdocs-ref: dir:.
+  tags:
+    - react
+    - frontend
+    - cloudfront
+  links:
+    - url: https://app.xiltrixusa.io
+      title: Production
+    - url: https://dev.xiltrix.io
+      title: Development
+spec:
+  type: website
+  owner: frontend-team
+  lifecycle: production
+  system: xnext
+  dependsOn:
+    - component:xnext-api

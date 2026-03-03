@@ -1,0 +1,30 @@
+# Copy this file as catalog-info.yaml to the root of the xnext-api repo
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: xnext-api
+  description: XiltriX Next Generation REST API — ECS Fargate backend service for IoT device management and data processing
+  annotations:
+    github.com/project-slug: XiltriX/xnext-api
+    backstage.io/techdocs-ref: dir:.
+  tags:
+    - nodejs
+    - api
+    - ecs-fargate
+  links:
+    - url: https://api.app.xiltrixusa.io
+      title: Production API
+    - url: https://api.dev.xiltrix.io
+      title: Development API
+spec:
+  type: service
+  owner: backend-team
+  lifecycle: production
+  system: xnext
+  providesApis:
+    - xnext-rest-api
+  dependsOn:
+    - resource:aurora-postgresql
+    - resource:timescaledb
+    - resource:dynamodb
+    - resource:redis

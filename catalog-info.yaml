@@ -1,0 +1,16 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: xnext-backstage
+  description: XiltriX Developer Portal — Backstage instance for tracking repos, architecture, documentation, and ownership
+  annotations:
+    github.com/project-slug: XiltriX/xnext-backstage
+    backstage.io/techdocs-ref: dir:.
+  tags:
+    - backstage
+    - developer-portal
+spec:
+  type: website
+  owner: platform-team
+  lifecycle: production
+  system: xnext

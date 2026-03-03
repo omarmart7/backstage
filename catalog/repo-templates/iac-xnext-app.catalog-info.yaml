@@ -1,0 +1,21 @@
+# Copy this file as catalog-info.yaml to the root of the iac-xnext-app repo
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: iac-xnext-app
+  description: Infrastructure as Code for XNeXt application — Terraform managing AWS resources per environment (VPC, ECS, RDS, IoT, Lambda, etc.)
+  annotations:
+    github.com/project-slug: XiltriX/iac-xnext-app
+    backstage.io/techdocs-ref: dir:.
+  tags:
+    - terraform
+    - aws
+    - infrastructure
+  links:
+    - url: https://app.terraform.io/app/Xiltrix/workspaces
+      title: Terraform Cloud
+spec:
+  type: library
+  owner: platform-team
+  lifecycle: production
+  system: xnext
