@@ -6,27 +6,44 @@ on:
       image_name:
         required: true
         type: string
-      environment:
+      aws_account_id:
+        required: true
+        type: string
+      aws_region:
+        required: true
+        type: string
+      aws_role_name:
+        required: true
+        type: string
+      ecs_cluster:
+        required: true
+        type: string
+      ecs_service:
+        required: true
+        type: string
+      ecs_task_definition_family:
+        required: true
+        type: string
+      container_name:
         required: true
         type: string
 
 concurrency:
-  group: deploy-${{ inputs.environment }}
+  group: deploy-backstage
   cancel-in-progress: false
 
 jobs:
   deploy:
     name: Deploy to ECS
     runs-on: ubuntu-24.04
-    environment: ${{ inputs.environment }}
     env:
-      AWS_REGION: ${{ vars.aws_region }}
-      AWS_ACCOUNT: ${{ vars.aws_account }}
-      AWS_ROLE_NAME: ${{ vars.aws_role_name }}
-      ECS_CLUSTER: ${{ vars.ecs_cluster }}
-      ECS_SERVICE: ${{ vars.ecs_service }}
-      ECS_TASK_DEFINITION_FAMILY: ${{ vars.ecs_task_definition_family }}
-      CONTAINER_NAME: ${{ vars.container_name }}
+      AWS_REGION: ${{ inputs.aws_region }}
+      AWS_ACCOUNT: ${{ inputs.aws_account_id }}
+      AWS_ROLE_NAME: ${{ inputs.aws_role_name }}
+      ECS_CLUSTER: ${{ inputs.ecs_cluster }}
+      ECS_SERVICE: ${{ inputs.ecs_service }}
+      ECS_TASK_DEFINITION_FAMILY: ${{ inputs.ecs_task_definition_family }}
+      CONTAINER_NAME: ${{ inputs.container_name }}
       IMAGE_NAME: ${{ inputs.image_name }}
 
     steps:

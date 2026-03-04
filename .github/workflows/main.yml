@@ -21,7 +21,7 @@ jobs:
     with:
       aws_account_id: ${{ vars.AWS_ACCOUNT_ID_SHARED }}
       aws_region: ${{ vars.AWS_REGION_DEFAULT }}
-      aws_shared_account_role_name: ${{ vars.AWS_SHARED_ACCOUNT_ROLE_NAME }}
+      aws_role_name: ${{ vars.AWS_SHARED_ACCOUNT_ROLE_NAME }}
       ecr_repo: backstage
     secrets: inherit
 
@@ -30,7 +30,13 @@ jobs:
     uses: ./.github/workflows/deploy-to-ecs.yml
     with:
       image_name: ${{ needs.build.outputs.image_name }}
-      environment: production
+      aws_account_id: ${{ vars.AWS_ACCOUNT_ID_SHARED }}
+      aws_region: ${{ vars.AWS_REGION_DEFAULT }}
+      aws_role_name: ${{ vars.AWS_SHARED_ACCOUNT_ROLE_NAME }}
+      ecs_cluster: backstage
+      ecs_service: backstage
+      ecs_task_definition_family: backstage
+      container_name: backstage
     secrets: inherit
 
   summary:

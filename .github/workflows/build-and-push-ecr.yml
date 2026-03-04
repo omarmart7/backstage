@@ -9,7 +9,7 @@ on:
       aws_region:
         required: true
         type: string
-      aws_shared_account_role_name:
+      aws_role_name:
         required: true
         type: string
       ecr_repo:
@@ -39,7 +39,7 @@ jobs:
     env:
       AWS_ECR_ACCOUNT: ${{ inputs.aws_account_id }}
       AWS_REGION: ${{ inputs.aws_region }}
-      AWS_ROLE_NAME: ${{ inputs.aws_shared_account_role_name }}
+      AWS_ROLE_NAME: ${{ inputs.aws_role_name }}
       ECR_REPO: ${{ inputs.ecr_repo }}
 
     steps:
