@@ -1,0 +1,160 @@
+name: Build and Push to ECR
+
+on:
+  workflow_call:
+    inputs:
+      aws_account_id:
+        required: true
+        type: string
+      aws_region:
+        required: true
+        type: string
+      aws_shared_account_role_name:
+        required: true
+        type: string
+      ecr_repo:
+        required: true
+        type: string
+      build_platforms:
+        required: false
+        type: string
+        default: linux/amd64
+        description: "Comma-separated list of target platforms for multi-arch builds"
+    outputs:
+      image_name:
+        description: "The full name of the built image"
+        value: ${{ jobs.build.outputs.image_name }}
+
+permissions:
+  id-token: write
+  contents: read
+  attestations: write
+
+jobs:
+  build:
+    name: Build Image
+    runs-on: ubuntu-24.04
+    outputs:
+      image_name: ${{ steps.imagename_with_sha.outputs.IMAGE_NAME }}
+    env:
+      AWS_ECR_ACCOUNT: ${{ inputs.aws_account_id }}
+      AWS_REGION: ${{ inputs.aws_region }}
+      AWS_ROLE_NAME: ${{ inputs.aws_shared_account_role_name }}
+      ECR_REPO: ${{ inputs.ecr_repo }}
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable Corepack and install Yarn
+        run: |
+          corepack enable
+          corepack prepare yarn@4.4.1 --activate
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Type check
+        run: yarn tsc
+
+      - name: Build backend
+        run: yarn build:backend
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ECR_ACCOUNT }}:role/${{ env.AWS_ROLE_NAME }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Clear BuildKit state
+        run: docker buildx prune -f --filter until=72h
+
+      - name: Cache Docker layers
+        uses: actions/cache@v4
+        with:
+          path: /tmp/.buildx-cache
+          key: ${{ runner.os }}-buildx-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-buildx-
+
+      - name: Log in to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+        with:
+          mask-password: "true"
+
+      - name: Extract metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.AWS_ECR_ACCOUNT }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com/${{ env.ECR_REPO }}
+          tags: |
+            type=sha,enable=true,priority=100,prefix=sha-,suffix=,format=short
+            type=schedule,enable=true,priority=1000,prefix=,suffix=,pattern=pattern={{date 'YYYYMMDD-hhmmss' tz='America/Los_Angeles'}}
+            type=ref,enable=true,priority=600,prefix=,suffix=,event=branch
+            type=ref,event=tag
+            type=semver,pattern={{version}}
+            type=edge,branch=main
+            type=raw,value=latest,enable=${{ github.ref == format('refs/heads/{0}', 'main') }}
+
+      - name: Build and Push Docker image
+        id: build_and_push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: packages/backend/Dockerfile
+          platforms: ${{ inputs.build_platforms }}
+          push: true
+          cache-from: type=local,src=/tmp/.buildx-cache
+          cache-to: type=local,dest=/tmp/.buildx-cache
+          provenance: mode=max
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Get the image name with SHA tag
+        id: imagename_with_sha
+        run: |
+          IMAGE_NAMES="${{ fromJson(steps.build_and_push.outputs.metadata)['image.name'] }}"
+          IMAGE_NAME=$(echo "$IMAGE_NAMES" | tr ',' '\n' | grep 'sha-')
+          echo "IMAGE_NAME=${IMAGE_NAME}" >> $GITHUB_OUTPUT
+
+      - name: Generate build provenance
+        if: success()
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-name: ${{ env.AWS_ECR_ACCOUNT }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com/${{ env.ECR_REPO }}
+          subject-digest: ${{ steps.build_and_push.outputs.digest }}
+          push-to-registry: true
+
+      - name: Generate SBOM for Docker Image
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ steps.imagename_with_sha.outputs.IMAGE_NAME }}
+          format: spdx-json
+          artifact-name: image-sbom.json
+          upload-artifact: true
+          dependency-snapshot: true
+
+      - name: Post Build Cleanup
+        run: docker system prune -f
+
+      - name: Show Summary
+        env:
+          IMAGE_NAME: ${{ fromJSON(steps.build_and_push.outputs.metadata)['image.name'] }}
+        run: |
+          {
+            echo "## Build Complete"
+            echo ""
+            echo "**Docker Image:** ${IMAGE_NAME}"
+          } >> $GITHUB_STEP_SUMMARY

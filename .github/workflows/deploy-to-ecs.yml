@@ -1,0 +1,89 @@
+name: Deploy to ECS
+
+on:
+  workflow_call:
+    inputs:
+      image_name:
+        required: true
+        type: string
+      environment:
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to ECS
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    env:
+      AWS_REGION: ${{ vars.aws_region }}
+      AWS_ACCOUNT: ${{ vars.aws_account }}
+      AWS_ROLE_NAME: ${{ vars.aws_role_name }}
+      ECS_CLUSTER: ${{ vars.ecs_cluster }}
+      ECS_SERVICE: ${{ vars.ecs_service }}
+      ECS_TASK_DEFINITION_FAMILY: ${{ vars.ecs_task_definition_family }}
+      CONTAINER_NAME: ${{ vars.container_name }}
+      IMAGE_NAME: ${{ inputs.image_name }}
+
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT }}:role/${{ env.AWS_ROLE_NAME }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Get latest active task definition ARN
+        id: get-task-def-arn
+        run: |
+          TASK_DEF_ARN=$(aws ecs describe-task-definition \
+            --task-definition ${{ env.ECS_TASK_DEFINITION_FAMILY }} \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)
+          echo "TASK_DEF_ARN=${TASK_DEF_ARN}" >> $GITHUB_OUTPUT
+          echo "Using Task Definition ARN: ${TASK_DEF_ARN}" >> $GITHUB_STEP_SUMMARY
+
+      - name: Download task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition ${{ env.ECS_TASK_DEFINITION_FAMILY }} \
+            --query taskDefinition > task-definition.json
+
+      - name: Set SHA values
+        id: vars
+        run: |
+          SHORT_SHA=$(echo $GITHUB_SHA | cut -c1-7)
+          echo "SHORT_SHA=${SHORT_SHA}" >> $GITHUB_OUTPUT
+
+      - name: Render Amazon ECS task definition
+        id: ecs-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition-arn: ${{ steps.get-task-def-arn.outputs.TASK_DEF_ARN }}
+          container-name: ${{ env.CONTAINER_NAME }}
+          image: ${{ env.IMAGE_NAME }}
+
+      - name: Deploy Amazon ECS task definition
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.ecs-task-def.outputs.task-definition }}
+          service: ${{ env.ECS_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+
+      - name: Show Summary
+        run: |
+          {
+            echo "## Deployment Complete"
+            echo ""
+            echo "| Property | Value |"
+            echo "|----------|-------|"
+            echo "| Cluster | \`${{ env.ECS_CLUSTER }}\` |"
+            echo "| Service | \`${{ env.ECS_SERVICE }}\` |"
+            echo "| Image | \`${{ env.IMAGE_NAME }}\` |"
+            echo "| Region | \`${{ env.AWS_REGION }}\` |"
+            echo "| URL | https://backstage.xiltrix.io |"
+          } >> $GITHUB_STEP_SUMMARY
