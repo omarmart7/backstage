@@ -35,3 +35,11 @@ metadata:
   name: guest
 spec:
   memberOf: [platform-team]
+
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: omarmart7
+spec:
+  memberOf: [platform-team]
