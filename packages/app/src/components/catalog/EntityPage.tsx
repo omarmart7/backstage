@@ -63,7 +63,7 @@ import {
   isGithubActionsAvailable,
 } from '@backstage-community/plugin-github-actions';
 
-import { EntityGithubPullRequestsBoardContent } from '@backstage-community/plugin-github-pull-requests-board';
+import { EntityTeamPullRequestsContent } from '@backstage-community/plugin-github-pull-requests-board';
 
 const techdocsContent = (
   <EntityTechdocsContent>
@@ -156,7 +156,7 @@ const serviceEntityPage = (
     </EntityLayout.Route>
 
     <EntityLayout.Route path="/pull-requests" title="Pull Requests">
-      <EntityGithubPullRequestsBoardContent />
+      <EntityTeamPullRequestsContent />
     </EntityLayout.Route>
 
     <EntityLayout.Route
@@ -206,7 +206,7 @@ const websiteEntityPage = (
     </EntityLayout.Route>
 
     <EntityLayout.Route path="/pull-requests" title="Pull Requests">
-      <EntityGithubPullRequestsBoardContent />
+      <EntityTeamPullRequestsContent />
     </EntityLayout.Route>
 
     <EntityLayout.Route
