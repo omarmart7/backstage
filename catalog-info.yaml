@@ -9,8 +9,18 @@ metadata:
   tags:
     - backstage
     - developer-portal
+    - typescript
+  links:
+    - url: https://backstage.xiltrix.io
+      title: Production Portal
+      icon: dashboard
+    - url: https://github.com/XiltriX/xnext-backstage
+      title: GitHub Repo
+      icon: github
 spec:
   type: website
   owner: platform-team
   lifecycle: production
   system: xnext
+  dependsOn:
+    - resource:iac-xnext-shared

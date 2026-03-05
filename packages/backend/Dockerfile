@@ -66,6 +66,10 @@ COPY --chown=node:node examples ./examples
 # Copy catalog definitions for production entity discovery
 COPY --chown=node:node catalog ./catalog
 
+# Copy TechDocs source for local doc generation
+COPY --chown=node:node mkdocs.yml ./
+COPY --chown=node:node docs ./docs
+
 # Then copy the rest of the backend bundle, along with any other files we might want.
 COPY --chown=node:node packages/backend/dist/bundle.tar.gz app-config*.yaml ./
 RUN tar xzf bundle.tar.gz && rm bundle.tar.gz
