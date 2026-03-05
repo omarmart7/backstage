@@ -17,6 +17,13 @@ backend:
       ssl:
         rejectUnauthorized: false
 
+techdocs:
+  builder: local
+  generator:
+    runIn: local
+  publisher:
+    type: local
+
 auth:
   environment: production
   providers:
