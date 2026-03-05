@@ -19,7 +19,8 @@ backend:
 
 auth:
   providers:
-    guest: {}
+    guest:
+      dangerouslyAllowOutsideDevelopment: true
 
 catalog:
   rules:
@@ -35,9 +36,9 @@ catalog:
 
     # XNeXt components from GitHub repos
     - type: url
-      target: https://github.com/XiltriX/xnext-api/blob/dev/catalog-info.yaml
+      target: https://github.com/XiltriX/xnext-api/blob/main/catalog-info.yaml
     - type: url
-      target: https://github.com/XiltriX/xnext-web/blob/dev/catalog-info.yaml
+      target: https://github.com/XiltriX/xnext-web/blob/main/catalog-info.yaml
     - type: url
       target: https://github.com/XiltriX/iac-xnext-app/blob/dev/catalog-info.yaml
     - type: url
