@@ -1,24 +1,18 @@
 # Architecture
 
-## XNeXt Platform Overview
+## Backstage Developer Portal
 
-The XNeXt platform is an IoT device management system running on AWS. Users interact through a React frontend and REST API, while IoT devices connect via MQTT through AWS IoT Core.
+The XiltriX Developer Portal is a [Backstage](https://backstage.io) instance running as a single ECS Fargate task in the AWS Shared Account, with GitHub Actions CI/CD and GitHub OAuth authentication.
 
-![XNeXt Platform Architecture](xnext-platform-architecture.png)
+![Backstage Architecture](backstage-architecture.png)
 
 ### Key Flows
 
-- **Users** → Route 53 → CloudFront → S3 (frontend) or WAF → ALB → API (backend)
-- **IoT Devices** → MQTT → IoT Core → Rules → Lambda → TimescaleDB
-- **Observability** → CloudWatch → Loki Forwarder Lambda → Grafana
+- **Developers** → Route 53 (`backstage.xiltrix.io`) → ALB (HTTPS) → Backstage Backend (Node.js)
+- **Backend** serves the React SPA frontend bundle, runs TechDocs generation locally (MkDocs), and connects to Aurora PostgreSQL
+- **GitHub Integration** — OAuth for auth, GitHub API for catalog discovery, GitHub Org sync for Users/Teams, GitHub Actions for CI/CD status
 
-## Backstage Deployment
-
-The Developer Portal runs as a single ECS Fargate task in the AWS Shared Account, with GitHub Actions CI/CD and GitHub OAuth authentication.
-
-![Backstage Deployment](backstage-deployment.png)
-
-### Infrastructure
+## Infrastructure
 
 | Resource | Detail |
 |----------|--------|
@@ -29,7 +23,7 @@ The Developer Portal runs as a single ECS Fargate task in the AWS Shared Account
 | Container Registry | ECR in Shared Account |
 | DNS | `backstage.xiltrix.io` → ALB |
 
-### Environment Variables
+## Environment Variables
 
 | Variable | Source | Purpose |
 |----------|--------|---------|
