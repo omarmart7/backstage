@@ -29,6 +29,16 @@ auth:
             - resolver: usernameMatchingUserEntityName
 
 catalog:
+  providers:
+    githubOrg:
+      - id: production
+        githubUrl: https://github.com
+        orgs:
+          - XiltriX
+        schedule:
+          initialDelay: { seconds: 30 }
+          frequency: { hours: 1 }
+          timeout: { minutes: 10 }
   rules:
     - allow: [Component, System, API, Resource, Location, Domain, Group, User, Template]
   locations:
