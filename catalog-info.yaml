@@ -19,7 +19,7 @@ metadata:
       icon: github
 spec:
   type: website
-  owner: platform-team
+  owner: group:default/xplatform
   lifecycle: production
   system: xnext
   dependsOn:
